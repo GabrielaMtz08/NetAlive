@@ -368,3 +368,490 @@ document.addEventListener('DOMContentLoaded', () => {
 
   startAnimation();
 });
+
+document.addEventListener('DOMContentLoaded', () => {
+  const sections = Array.from(document.querySelectorAll('.section[data-network-background]'));
+  if (!sections.length) return;
+
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const scenes = sections.map((section, index) => {
+    const canvas = document.createElement('canvas');
+    canvas.className = 'section-network-canvas';
+    canvas.setAttribute('aria-hidden', 'true');
+    section.prepend(canvas);
+
+    return {
+      section,
+      canvas,
+      context: canvas.getContext('2d'),
+      index,
+      sparse: section.dataset.networkBackground === 'sparse',
+      width: 0,
+      height: 0,
+      dpr: 1,
+      top: 0,
+      nodes: [],
+      edges: [],
+      particles: [],
+      staticNodes: [],
+      staticEdges: [],
+      clearZones: [],
+      lineColor: '',
+      nodeColor: '',
+      pointerX: 0,
+      pointerY: 0,
+      targetX: 0,
+      targetY: 0,
+      pointerActive: false,
+      visible: false
+    };
+  }).filter((scene) => scene.context);
+
+  if (!scenes.length) return;
+
+  function isInsideZone(zone, x, y) {
+    return x >= zone.x && x <= zone.x + zone.width &&
+      y >= zone.y && y <= zone.y + zone.height;
+  }
+
+  function isInClearZone(scene, x, y) {
+    return scene.clearZones.some((zone) => isInsideZone(zone, x, y));
+  }
+
+  function avoidClearZones(scene, x, y) {
+    for (let attempt = 0; attempt < scene.clearZones.length + 1; attempt += 1) {
+      const zone = scene.clearZones.find((item) =>
+        x >= item.x && x <= item.x + item.width &&
+        y >= item.y && y <= item.y + item.height
+      );
+      if (!zone) break;
+
+      const candidates = [
+        { x: zone.x - 12, y },
+        { x: zone.x + zone.width + 12, y },
+        { x, y: zone.y - 12 },
+        { x, y: zone.y + zone.height + 12 }
+      ].filter((point) =>
+        point.x >= 0 && point.x <= scene.width &&
+        point.y >= 0 && point.y <= scene.height
+      );
+      if (!candidates.length) break;
+      candidates.sort((first, second) =>
+        Math.hypot(first.x - x, first.y - y) - Math.hypot(second.x - x, second.y - y)
+      );
+      x = candidates[0].x;
+      y = candidates[0].y;
+    }
+
+    return { x, y };
+  }
+
+  function makeParticle(scene) {
+    let x = 0;
+    let y = 0;
+    const insetX = Math.min(14, scene.width * .05);
+    const insetY = Math.min(14, scene.height * .05);
+    for (let attempt = 0; attempt < 30; attempt += 1) {
+      const side = Math.floor(Math.random() * 4);
+      const position = Math.random();
+      x = side < 2
+        ? (side === 0 ? insetX : scene.width - insetX)
+        : insetX + position * (scene.width - insetX * 2);
+      y = side >= 2
+        ? (side === 2 ? insetY : scene.height - insetY)
+        : insetY + position * (scene.height - insetY * 2);
+      if (!scene.sparse || !isInClearZone(scene, x, y)) break;
+    }
+
+    if (scene.sparse) {
+      const safePoint = avoidClearZones(scene, x, y);
+      x = safePoint.x;
+      y = safePoint.y;
+    }
+
+    return {
+      x,
+      y,
+      speed: .14 + Math.random() * .18,
+      radius: 1.4 + Math.random() * 1.1
+    };
+  }
+
+  function makeStaticNode(scene) {
+    let x = 0;
+    let y = 0;
+    const insetX = Math.min(20, scene.width * .05);
+    const insetY = Math.min(20, scene.height * .05);
+    for (let attempt = 0; attempt < 50; attempt += 1) {
+      x = insetX + Math.random() * (scene.width - insetX * 2);
+      y = insetY + Math.random() * (scene.height - insetY * 2);
+      if (!isInClearZone(scene, x, y)) break;
+    }
+
+    const safePoint = avoidClearZones(scene, x, y);
+    return {
+      x: safePoint.x,
+      y: safePoint.y,
+      radius: 2.1 + Math.random() * .6,
+      phase: Math.random() * Math.PI * 2,
+      driftX: 2 + Math.random() * 3,
+      driftY: 2 + Math.random() * 3
+    };
+  }
+
+  function makeStaticEdges(scene) {
+    const candidates = [];
+    for (let first = 0; first < scene.staticNodes.length; first += 1) {
+      for (let second = first + 1; second < scene.staticNodes.length; second += 1) {
+        const start = scene.staticNodes[first];
+        const end = scene.staticNodes[second];
+        const distance = Math.hypot(start.x - end.x, start.y - end.y);
+        if (distance > 260) continue;
+
+        const steps = Math.ceil(distance / 8);
+        const crossesContent = scene.clearZones.some((zone) => {
+          for (let step = 1; step < steps; step += 1) {
+            const progress = step / steps;
+            const x = start.x + (end.x - start.x) * progress;
+            const y = start.y + (end.y - start.y) * progress;
+            if (isInsideZone(zone, x, y)) return true;
+          }
+          return false;
+        });
+        if (!crossesContent) candidates.push({ first, second, distance });
+      }
+    }
+
+    candidates.sort((first, second) => first.distance - second.distance);
+    const connections = new Array(scene.staticNodes.length).fill(0);
+    scene.staticEdges = [];
+    candidates.forEach((edge) => {
+      if (connections[edge.first] >= 2 || connections[edge.second] >= 2) return;
+      connections[edge.first] += 1;
+      connections[edge.second] += 1;
+      scene.staticEdges.push(edge);
+    });
+  }
+
+  function makeNetwork(scene) {
+    const bounds = scene.section.getBoundingClientRect();
+    scene.width = scene.section.clientWidth;
+    scene.height = scene.section.clientHeight;
+    scene.top = bounds.top + window.scrollY;
+    if (!scene.width || !scene.height) return;
+
+    scene.dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    scene.canvas.width = Math.round(scene.width * scene.dpr);
+    scene.canvas.height = Math.round(scene.height * scene.dpr);
+    scene.context.setTransform(scene.dpr, 0, 0, scene.dpr, 0, 0);
+
+    const sectionBounds = scene.section.getBoundingClientRect();
+    scene.clearZones = scene.sparse
+      ? Array.from(scene.section.querySelectorAll('.eyebrow, .about-copy, .about-metrics'), (element) => {
+        const bounds = element.getBoundingClientRect();
+        const padding = 52;
+        const left = Math.max(0, bounds.left - sectionBounds.left - padding);
+        const top = Math.max(0, bounds.top - sectionBounds.top - padding);
+        const right = Math.min(scene.width, bounds.right - sectionBounds.left + padding);
+        const bottom = Math.min(scene.height, bounds.bottom - sectionBounds.top + padding);
+        return { x: left, y: top, width: right - left, height: bottom - top };
+      })
+      : [];
+
+    const randomAt = (value) => {
+      const result = Math.sin(value * 127.1 + (scene.index + 1) * 311.7) * 43758.5453;
+      return result - Math.floor(result);
+    };
+    const nodeCount = scene.sparse
+      ? 0
+      : Math.max(18, Math.min(34, Math.round(scene.width * scene.height / 26000)));
+
+    scene.nodes = Array.from({ length: nodeCount }, (_, index) => ({
+      x: scene.width * (.04 + randomAt(index + 1) * .92),
+      y: scene.height * (.04 + randomAt(index + 97) * .92),
+      phase: randomAt(index + 203) * Math.PI * 2
+    }));
+    const particleCount = scene.sparse
+      ? 7
+      : Math.max(14, Math.min(26, Math.round(scene.width * scene.height / 50000)));
+    scene.particles = Array.from({ length: particleCount }, () => makeParticle(scene));
+    scene.staticNodes = scene.sparse
+      ? Array.from({ length: 12 }, () => makeStaticNode(scene))
+      : [];
+    makeStaticEdges(scene);
+
+    const candidates = [];
+    for (let first = 0; first < scene.nodes.length; first += 1) {
+      for (let second = first + 1; second < scene.nodes.length; second += 1) {
+        const dx = scene.nodes[first].x - scene.nodes[second].x;
+        const dy = scene.nodes[first].y - scene.nodes[second].y;
+        const distance = Math.hypot(dx, dy);
+        if (distance < 150) candidates.push({ first, second, distance });
+      }
+    }
+
+    candidates.sort((a, b) => a.distance - b.distance);
+    const connections = new Array(scene.nodes.length).fill(0);
+    scene.edges = [];
+    candidates.forEach((edge) => {
+      if (connections[edge.first] >= 3 || connections[edge.second] >= 3) return;
+      connections[edge.first] += 1;
+      connections[edge.second] += 1;
+      scene.edges.push({
+        ...edge,
+        phase: randomAt(edge.first * 43 + edge.second * 17)
+      });
+    });
+
+    const styles = window.getComputedStyle(scene.section);
+    scene.lineColor = styles.getPropertyValue('--section-network-line').trim();
+    scene.nodeColor = styles.getPropertyValue('--section-network-node').trim();
+  }
+
+  function drawNetwork(scene, time = 0) {
+    if (!scene.width || !scene.height) return;
+
+    const context = scene.context;
+    const isReduced = reducedMotion.matches;
+    const scrollOffset = isReduced
+      ? 0
+      : Math.max(0, window.scrollY - scene.top) * .035;
+
+    if (isReduced) {
+      scene.pointerX = 0;
+      scene.pointerY = 0;
+    } else {
+      scene.pointerX += (scene.targetX - scene.pointerX) * .055;
+      scene.pointerY += (scene.targetY - scene.pointerY) * .055;
+    }
+
+    context.clearRect(0, 0, scene.width, scene.height);
+    context.save();
+    context.translate(scene.pointerX * 8, scene.pointerY * 6 - scrollOffset);
+
+    scene.edges.forEach((edge) => {
+      const start = scene.nodes[edge.first];
+      const end = scene.nodes[edge.second];
+      const pulse = isReduced ? edge.phase : (time * .00022 + edge.phase) % 1;
+      const x = start.x + (end.x - start.x) * pulse;
+      const y = start.y + (end.y - start.y) * pulse;
+
+      context.beginPath();
+      context.moveTo(start.x, start.y);
+      context.lineTo(end.x, end.y);
+      context.strokeStyle = scene.lineColor;
+      context.lineWidth = 1;
+      context.stroke();
+
+      if (!isReduced) {
+        context.beginPath();
+        context.arc(x, y, 2, 0, Math.PI * 2);
+        context.fillStyle = scene.nodeColor;
+        context.fill();
+      }
+    });
+
+    scene.nodes.forEach((node) => {
+      const movement = isReduced ? 0 : (Math.sin(time * .001 + node.phase) + 1) * .5;
+      context.beginPath();
+      context.arc(node.x, node.y, 1.2 + movement * .65, 0, Math.PI * 2);
+      context.fillStyle = scene.nodeColor;
+      context.fill();
+    });
+
+    let targetX = scene.pointerActive ? (scene.targetX + 1) * .5 * scene.width : scene.width * .5;
+    let targetY = scene.pointerActive ? (scene.targetY + 1) * .5 * scene.height : scene.height * .5;
+    if (scene.sparse) {
+      const target = avoidClearZones(scene, targetX, targetY);
+      targetX = target.x;
+      targetY = target.y;
+    }
+    scene.particles.forEach((particle) => {
+      if (!isReduced) {
+        const dx = targetX - particle.x;
+        const dy = targetY - particle.y;
+        const distance = Math.hypot(dx, dy);
+        if (distance < 10) Object.assign(particle, makeParticle(scene));
+        else {
+          const speed = Math.min(.65, Math.max(particle.speed, distance * .001));
+          particle.x += dx / distance * speed;
+          particle.y += dy / distance * speed;
+        }
+      }
+      if (scene.sparse && isInClearZone(scene, particle.x, particle.y)) {
+        Object.assign(particle, makeParticle(scene));
+      }
+
+      context.beginPath();
+      context.arc(particle.x, particle.y, particle.radius, 0, Math.PI * 2);
+      context.fillStyle = scene.nodeColor;
+      context.fill();
+    });
+
+    context.restore();
+
+    const staticPositions = scene.staticNodes.map((node) => {
+      if (isReduced) return node;
+
+      const x = node.x + Math.sin(time * .00042 + node.phase) * node.driftX;
+      const y = node.y + Math.cos(time * .00036 + node.phase) * node.driftY;
+      return scene.sparse && isInClearZone(scene, x, y) ? node : { ...node, x, y };
+    });
+
+    context.save();
+    context.translate(scene.pointerX * 8, scene.pointerY * 6 - scrollOffset);
+    scene.staticEdges.forEach((edge) => {
+      const start = staticPositions[edge.first];
+      const end = staticPositions[edge.second];
+      context.beginPath();
+      context.moveTo(start.x, start.y);
+      context.lineTo(end.x, end.y);
+      context.strokeStyle = scene.lineColor;
+      context.lineWidth = 1;
+      context.stroke();
+
+      if (!isReduced) {
+        const pulse = (time * .00018 + edge.distance * .001) % 1;
+        context.beginPath();
+        context.arc(
+          start.x + (end.x - start.x) * pulse,
+          start.y + (end.y - start.y) * pulse,
+          1.8,
+          0,
+          Math.PI * 2
+        );
+        context.fillStyle = scene.nodeColor;
+        context.fill();
+      }
+    });
+
+    staticPositions.forEach((node) => {
+      const pulse = isReduced ? 0 : (Math.sin(time * .0009 + node.phase) + 1) * .35;
+      context.beginPath();
+      context.arc(node.x, node.y, node.radius + pulse, 0, Math.PI * 2);
+      context.fillStyle = scene.nodeColor;
+      context.fill();
+    });
+    context.restore();
+  }
+
+  scenes.forEach((scene) => {
+    scene.section.addEventListener('pointermove', (event) => {
+      if (event.pointerType === 'touch' || reducedMotion.matches) return;
+      const bounds = scene.section.getBoundingClientRect();
+      const x = (event.clientX - bounds.left) / bounds.width;
+      const y = (event.clientY - bounds.top) / bounds.height;
+      scene.targetX = (x - .5) * 2;
+      scene.targetY = (y - .5) * 2;
+      scene.pointerActive = true;
+    });
+    scene.section.addEventListener('pointerleave', () => {
+      scene.targetX = 0;
+      scene.targetY = 0;
+      scene.pointerActive = false;
+    });
+    scene.section.addEventListener('pointercancel', () => {
+      scene.targetX = 0;
+      scene.targetY = 0;
+      scene.pointerActive = false;
+    });
+  });
+
+  let animationFrame = 0;
+
+  function stopAnimation() {
+    if (!animationFrame) return;
+    window.cancelAnimationFrame(animationFrame);
+    animationFrame = 0;
+  }
+
+  function animate(time) {
+    animationFrame = 0;
+    if (document.hidden || reducedMotion.matches) return;
+
+    scenes.forEach((scene) => {
+      if (scene.visible) drawNetwork(scene, time);
+    });
+
+    if (scenes.some((scene) => scene.visible)) {
+      animationFrame = window.requestAnimationFrame(animate);
+    }
+  }
+
+  function startAnimation() {
+    if (reducedMotion.matches) {
+      stopAnimation();
+      scenes.forEach((scene) => drawNetwork(scene));
+      return;
+    }
+    if (!animationFrame && !document.hidden && scenes.some((scene) => scene.visible)) {
+      animationFrame = window.requestAnimationFrame(animate);
+    }
+  }
+
+  scenes.forEach((scene) => {
+    makeNetwork(scene);
+    drawNetwork(scene);
+  });
+
+  if ('ResizeObserver' in window) {
+    const resizeObserver = new ResizeObserver((entries) => {
+      entries.forEach((entry) => {
+        const scene = scenes.find((item) => item.section === entry.target);
+        if (!scene) return;
+        makeNetwork(scene);
+        drawNetwork(scene);
+      });
+      startAnimation();
+    });
+    scenes.forEach((scene) => resizeObserver.observe(scene.section));
+  } else {
+    window.addEventListener('resize', () => {
+      scenes.forEach((scene) => {
+        makeNetwork(scene);
+        drawNetwork(scene);
+      });
+      startAnimation();
+    });
+  }
+
+  if ('IntersectionObserver' in window) {
+    const visibilityObserver = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        const scene = scenes.find((item) => item.section === entry.target);
+        if (scene) scene.visible = entry.isIntersecting;
+      });
+      if (scenes.some((scene) => scene.visible)) startAnimation();
+      else stopAnimation();
+    }, { rootMargin: '100px 0px' });
+    scenes.forEach((scene) => visibilityObserver.observe(scene.section));
+  } else {
+    scenes.forEach((scene) => {
+      scene.visible = true;
+    });
+    startAnimation();
+  }
+
+  if ('MutationObserver' in window) {
+    const themeObserver = new MutationObserver(() => {
+      scenes.forEach((scene) => {
+        const styles = window.getComputedStyle(scene.section);
+        scene.lineColor = styles.getPropertyValue('--section-network-line').trim();
+        scene.nodeColor = styles.getPropertyValue('--section-network-node').trim();
+        drawNetwork(scene);
+      });
+    });
+    themeObserver.observe(document.body, { attributes: true, attributeFilter: ['data-theme'] });
+  }
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) stopAnimation();
+    else startAnimation();
+  });
+
+  const handleMotionPreferenceChange = () => startAnimation();
+  if (reducedMotion.addEventListener) reducedMotion.addEventListener('change', handleMotionPreferenceChange);
+  else reducedMotion.addListener(handleMotionPreferenceChange);
+
+  startAnimation();
+});

@@ -1,0 +1,189 @@
+/* Página de soporte en preparación */
+.support-page {
+  --support-muted: #5d7081;
+  --support-line: rgba(8, 141, 146, .2);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  color: var(--ink);
+  background:
+    radial-gradient(ellipse at 82% 45%, rgba(8, 184, 183, .12), transparent 38%),
+    linear-gradient(135deg, #f8fcfd 0%, #edf7f8 100%);
+}
+
+.support-page::before {
+  position: absolute;
+  z-index: -1;
+  top: -34%;
+  right: -12%;
+  width: min(58vw, 760px);
+  aspect-ratio: 1;
+  border: 1px solid var(--support-line);
+  border-radius: 50%;
+  content: "";
+  pointer-events: none;
+}
+
+body[data-theme="dark"] .support-page {
+  --support-muted: #b1c2cd;
+  --support-line: rgba(98, 226, 219, .18);
+  background:
+    radial-gradient(ellipse at 82% 45%, rgba(8, 184, 183, .12), transparent 38%),
+    linear-gradient(135deg, #0d1b2b 0%, #0b1422 100%);
+}
+
+.support-coming {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(320px, .92fr);
+  align-items: center;
+  gap: clamp(44px, 7vw, 104px);
+  width: min(100%, 1480px);
+  min-height: min(760px, calc(100vh - 84px));
+  margin: 0 auto;
+  padding: clamp(72px, 8vw, 112px) clamp(24px, 7vw, 100px);
+}
+
+.support-coming__copy,
+.support-coming__visual {
+  position: relative;
+  z-index: 1;
+}
+
+.support-coming__copy {
+  max-width: 650px;
+}
+
+.support-coming__eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0 0 18px;
+  padding: 9px 13px;
+  border: 1px solid rgba(8, 141, 146, .2);
+  border-radius: 999px;
+  color: var(--teal-dark);
+  background: rgba(8, 184, 183, .08);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .16em;
+}
+
+.support-coming__eyebrow span {
+  font-size: 15px;
+  letter-spacing: 0;
+}
+
+.support-coming__copy h1 {
+  margin: 0 0 22px;
+  color: var(--ink);
+  font-size: clamp(38px, 4.5vw, 60px);
+  line-height: 1.12;
+  letter-spacing: -.05em;
+}
+
+.support-coming__copy h1 span {
+  color: var(--teal-dark);
+}
+
+.support-coming__description {
+  max-width: 590px;
+  margin: 0 0 30px;
+  color: var(--support-muted);
+  font-size: clamp(16px, 1.4vw, 18px);
+  line-height: 1.85;
+}
+
+.support-coming__description a {
+  color: var(--teal-dark);
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-color: rgba(8, 141, 146, .35);
+  text-underline-offset: 3px;
+}
+
+.support-coming__description a:hover {
+  text-decoration-color: currentColor;
+}
+
+.support-coming__button {
+  min-height: 52px;
+}
+
+.support-coming__visual {
+  width: 100%;
+  max-width: 600px;
+  justify-self: end;
+}
+
+.support-coming__image-frame {
+  overflow: hidden;
+  padding: clamp(12px, 2vw, 22px);
+  border: 1px solid rgba(8, 141, 146, .2);
+  border-radius: clamp(22px, 3vw, 34px);
+  background: #fff;
+  box-shadow: 0 28px 80px rgba(16, 40, 75, .14);
+}
+
+.support-coming__image-frame img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: clamp(14px, 2vw, 24px);
+}
+
+body[data-theme="dark"] .support-coming__eyebrow,
+body[data-theme="dark"] .support-coming__description a {
+  color: #62e0d8;
+}
+
+body[data-theme="dark"] .support-coming__copy h1 span {
+  color: #62e0d8;
+}
+
+body[data-theme="dark"] .support-coming__eyebrow {
+  border-color: rgba(98, 226, 219, .24);
+  background: rgba(8, 184, 183, .12);
+}
+
+body[data-theme="dark"] .support-coming__image-frame {
+  border-color: rgba(98, 226, 219, .3);
+  box-shadow: 0 28px 80px rgba(0, 0, 0, .35);
+}
+
+@media (max-width: 900px) {
+  .support-coming {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 42px;
+    min-height: 0;
+    padding-block: 74px;
+  }
+
+  .support-coming__copy {
+    max-width: 720px;
+  }
+
+  .support-coming__visual {
+    justify-self: center;
+    max-width: 560px;
+  }
+}
+
+@media (max-width: 560px) {
+  .support-coming {
+    gap: 34px;
+    padding: 58px 22px 68px;
+  }
+
+  .support-coming__copy h1 {
+    font-size: clamp(35px, 10vw, 46px);
+  }
+
+  .support-coming__description {
+    font-size: 15px;
+  }
+
+  .support-coming__image-frame {
+    padding: 9px;
+    border-radius: 22px;
+  }
+}
