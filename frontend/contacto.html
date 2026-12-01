@@ -4,14 +4,14 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#08b8b7">
-  <meta name="description" content="NET ALIVE: tecnología, conectividad, ciberseguridad e innovación.">
+  <meta name="description" content="Muy pronto encontrarás herramientas y asistencia especializada para respaldar tu operación tecnológica.">
   <title>NET ALIVE</title>
   <link rel="icon" href="assets/logo.jpg" type="image/jpeg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/styles.css">
-  <link rel="stylesheet" href="css/contacto.css">
+  <link rel="stylesheet" href="css/soporte.css">
 </head>
 <body data-page="contacto">
 
@@ -44,32 +44,31 @@
       </button>
     </nav>
   </header>
- <main>
-  <section class="contact-landing">
-    <div class="contact-landing-copy">
-      <span class="section-kicker">CONTACTO</span>
-      <h1>Estamos aquí para <em>escucharte.</em></h1>
-      <p>Cuéntale al asistente qué necesitas. Te orientará sobre nuestros servicios y te ayudará a canalizar tu solicitud con el equipo de NET ALIVE.</p>
-      <button class="btn btn-primary" id="open-chat-page">Iniciar conversación</button>
-    </div>
-    <div class="contact-visual">
-      <img src="https://images.unsplash.com/photo-1525186402429-b4ff38bedec6?auto=format&fit=crop&w=1000&q=85" alt="Persona conversando con equipo de atención">
-      <div class="contact-float">
-        <span class="chat-avatar">N</span>
-        <div><b>Asistente NET ALIVE</b><small>Listo para ayudarte</small></div>
-        <span class="online-dot"></span>
+  <main class="support-page">
+    <section class="support-coming" aria-labelledby="support-coming-title">
+       <div class="support-coming__copy">
+        <p class="support-coming__eyebrow"><span aria-hidden="true">🤖</span>ASISTENTE EN DESARROLLO</p>
+        <h1 id="support-coming-title">
+          Estamos entrenando a nuestro <span>nuevo Chatbot</span> de atención
+        </h1>
+        <p class="support-coming__description">
+          Muy pronto podrás resolver tus dudas y recibir asistencia técnica al instante, disponible las 24 horas para respaldar tu operación.
+        </p>
       </div>
-    </div>
-  </section>
-  <section class="contact-help">
-    <h2>¿Qué puedes hacer desde el chat?</h2>
-    <div class="help-grid">
-      <button data-modal-title="Conocer soluciones" data-modal-text="Pregunta por networking, ciberseguridad, cableado estructurado, CCTV, Data Center, servidores, telefonía y Contact Center.">Explorar servicios <b>↗</b></button>
-      <button data-modal-title="Solicitar asesoría" data-modal-text="Cuéntanos el reto de tu empresa. El asistente recopilará tu consulta y te mostrará los canales disponibles para continuar.">Solicitar asesoría <b>↗</b></button>
-      <button data-modal-title="Pedir cotización" data-modal-text="Indica qué solución te interesa, el tipo de empresa y una breve descripción de tu proyecto para orientar tu solicitud.">Iniciar cotización <b>↗</b></button>
-    </div>
-  </section>
-</main>
+
+      <div class="support-coming__visual">
+        <div class="support-coming__image-frame">
+          <img
+            src="assets/soporte-proximamente.png"
+            alt="Robot amarillo con casco de seguridad, llave inglesa y plano, representando el soporte técnico."
+            width="1029"
+            height="690"
+          >
+        </div>
+      </div>
+    </section>
+  </main>
+
   <!-- PIE DE PÁGINA -->
  <footer class="footer">
   <div class="footer-glow"></div>
@@ -119,18 +118,7 @@
     </div>
   </div>
 </footer>
-
-  <!-- MODAL INFORMATIVO -->
-  <div class="modal-backdrop" id="info-modal" aria-hidden="true">
-    <div class="info-modal" role="dialog" aria-modal="true">
-      <button type="button" class="modal-close" id="modal-close" aria-label="Cerrar ventana">×</button>
-      <h2 id="modal-title"></h2>
-      <p id="modal-text"></p>
-    </div>
-  </div>
-
   <!-- Scripts -->
   <script src="js/app.js" defer></script>
-  <script src="js/contacto.js" defer></script>
 </body>
 </html>
