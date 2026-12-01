@@ -1041,3 +1041,24 @@ body[data-theme="dark"] .bot-message {
   .chat-widget { right: 15px; bottom: 82px; }
 }
 
+.brand img,
+.core-card img,
+.footer-brand .logo-link img {
+  transition: none;
+}
+
+@media (max-width: 800px) {
+  body[data-theme="dark"] .brand img,
+  body[data-theme="light"] .brand img {
+    transform: scale(1.15);
+    margin-left: 0;
+    max-width: 150px;
+  }
+
+  body[data-theme="dark"] .core-card img,
+  body[data-theme="light"] .core-card img {
+    transform: scale(1.15);
+    max-width: 180px;
+    height: auto;
+  }
+}
