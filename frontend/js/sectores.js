@@ -25,6 +25,13 @@ document.addEventListener("DOMContentLoaded", () => {
   const services = document.querySelector("#sector-services");
   const brands = document.querySelector("#sector-brands");
 
+  function scrollToSectorPanel() {
+    panel.scrollIntoView({
+      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+      block: "start"
+    });
+  }
+
   // Pestañas con el mismo icono vectorial del hero
   tabs.forEach(tab => {
     const slot = tab.querySelector(".sector-tab-icon");
@@ -138,7 +145,10 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   tabs.forEach((tab, index) => {
-    tab.addEventListener("click", () => renderSector(tab.dataset.sector));
+    tab.addEventListener("click", () => {
+      renderSector(tab.dataset.sector);
+      scrollToSectorPanel();
+    });
 
     // Navegación accesible con flechas del teclado
     tab.addEventListener("keydown", event => {
@@ -152,6 +162,7 @@ document.addEventListener("DOMContentLoaded", () => {
       event.preventDefault();
       tabs[next].focus();
       renderSector(tabs[next].dataset.sector);
+      scrollToSectorPanel();
     });
   });
 
@@ -578,8 +589,12 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function goTo(key) {
     const tab = document.querySelector(`.sector-tab[data-sector="${key}"]`);
-    if (tab) tab.click();
-    const target = document.getElementById('explorar-sectores');
+    if (tab) {
+      tab.click();
+      return;
+    }
+
+    const target = document.getElementById('sector-panel') || document.getElementById('explorar-sectores');
     if (target) target.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
   }
 

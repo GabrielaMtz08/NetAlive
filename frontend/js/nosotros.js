@@ -65,6 +65,8 @@ document.addEventListener('DOMContentLoaded', () => {
   const title = showcase.querySelector('[data-value-title]');
   const description = showcase.querySelector('[data-value-description]');
   const icon = showcase.querySelector('[data-value-detail-icon]');
+  const detail = showcase.querySelector('.values-detail');
+  const mobileViewport = window.matchMedia('(max-width: 560px)');
 
   function selectValue(node) {
     const value = values[node.dataset.valueTarget];
@@ -81,7 +83,19 @@ document.addEventListener('DOMContentLoaded', () => {
     icon.innerHTML = node.querySelector('.value-node__icon').innerHTML;
   }
 
-  nodes.forEach((node) => node.addEventListener('click', () => selectValue(node)));
+  function selectValueAndReveal(node) {
+    selectValue(node);
+    if (!mobileViewport.matches || !detail) return;
+
+    window.requestAnimationFrame(() => {
+      detail.scrollIntoView({
+        behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+        block: 'start'
+      });
+    });
+  }
+
+  nodes.forEach((node) => node.addEventListener('click', () => selectValueAndReveal(node)));
   selectValue(nodes[0]);
 });
 
