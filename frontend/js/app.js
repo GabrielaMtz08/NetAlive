@@ -186,3 +186,35 @@ $$('.sector-tab').forEach(tab => tab.addEventListener('click', () => {
     return row;
   }));
 }));
+
+document.addEventListener("click", function (e) {
+  const link = e.target.closest("a");
+  if (!link) return;
+
+  const href = link.getAttribute("href");
+  if (
+    !href ||
+    href.startsWith("http") ||
+    href.startsWith("#") ||
+    href.startsWith("mailto:") ||
+    href.startsWith("tel:")
+  ) {
+    return;
+  }
+
+  const url = new URL(href, window.location.origin);
+  if (url.origin !== window.location.origin) return;
+
+  let cleanPath = url.pathname;
+  if (cleanPath === "/index.html") {
+    cleanPath = "/";
+  } else if (cleanPath.endsWith(".html")) {
+    cleanPath = cleanPath.slice(0, -5);
+  }
+
+  const finalUrl = cleanPath + url.search + url.hash;
+  if (finalUrl !== href) {
+    e.preventDefault();
+    window.location.href = finalUrl;
+  }
+});
