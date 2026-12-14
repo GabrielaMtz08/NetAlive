@@ -1,20 +1,24 @@
-/* Página de soporte en preparación */
+/* Página de soporte */
 .support-page {
   --support-muted: #5d7081;
   --support-line: rgba(8, 141, 146, .2);
+  --support-card-bg: #ffffff;
+  --support-input-bg: #f8fcfd;
+  --support-input-border: rgba(8, 141, 146, .22);
   position: relative;
   isolation: isolate;
   overflow: hidden;
+  padding: 56px 20px 84px;
   color: var(--ink);
   background:
-    radial-gradient(ellipse at 82% 45%, rgba(8, 184, 183, .12), transparent 38%),
-    linear-gradient(135deg, #f8fcfd 0%, #edf7f8 100%);
+    radial-gradient(ellipse at 82% 28%, rgba(8, 184, 183, .12), transparent 38%),
+    linear-gradient(180deg, #f5fafb 0%, #eaf5f6 100%);
 }
 
 .support-page::before {
   position: absolute;
   z-index: -1;
-  top: -34%;
+  top: -260px;
   right: -12%;
   width: min(58vw, 760px);
   aspect-ratio: 1;
@@ -27,163 +31,242 @@
 body[data-theme="dark"] .support-page {
   --support-muted: #b1c2cd;
   --support-line: rgba(98, 226, 219, .18);
+  --support-card-bg: #112033;
+  --support-input-bg: #0c1726;
+  --support-input-border: rgba(98, 226, 219, .24);
   background:
-    radial-gradient(ellipse at 82% 45%, rgba(8, 184, 183, .12), transparent 38%),
-    linear-gradient(135deg, #0d1b2b 0%, #0b1422 100%);
+    radial-gradient(ellipse at 82% 28%, rgba(8, 184, 183, .14), transparent 40%),
+    linear-gradient(180deg, #0d1b2b 0%, #0b1422 100%);
 }
 
+/* Encabezado */
 .support-coming {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(320px, .92fr);
-  align-items: center;
-  gap: clamp(44px, 7vw, 104px);
-  width: min(100%, 1480px);
-  min-height: min(760px, calc(100vh - 84px));
-  margin: 0 auto;
-  padding: clamp(72px, 8vw, 112px) clamp(24px, 7vw, 100px);
-}
-
-.support-coming__copy,
-.support-coming__visual {
   position: relative;
   z-index: 1;
+  max-width: 780px;
+  margin: 0 auto 32px;
+  text-align: center;
 }
 
-.support-coming__copy {
-  max-width: 650px;
-}
-
-.support-coming__eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 9px;
-  margin: 0 0 18px;
-  padding: 9px 13px;
-  border: 1px solid rgba(8, 141, 146, .2);
-  border-radius: 999px;
-  color: var(--teal-dark);
-  background: rgba(8, 184, 183, .08);
-  font-size: 11px;
-  font-weight: 800;
-  letter-spacing: .16em;
-}
-
-.support-coming__eyebrow span {
-  font-size: 15px;
-  letter-spacing: 0;
-}
-
-.support-coming__copy h1 {
-  margin: 0 0 22px;
+.support-form-header h1 {
+  margin: 0 0 14px;
   color: var(--ink);
-  font-size: clamp(38px, 4.5vw, 60px);
-  line-height: 1.12;
-  letter-spacing: -.05em;
+  font-family: 'Manrope', sans-serif;
+  font-size: clamp(32px, 4.2vw, 46px);
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
 }
 
-.support-coming__copy h1 span {
-  color: var(--teal-dark);
+.support-form-header h1 span {
+  color: #08b8b7;
 }
 
-.support-coming__description {
-  max-width: 590px;
-  margin: 0 0 30px;
+.support-form-header p {
+  max-width: 610px;
+  margin: 0 auto;
   color: var(--support-muted);
-  font-size: clamp(16px, 1.4vw, 18px);
-  line-height: 1.85;
+  font-family: 'DM Sans', sans-serif;
+  font-size: clamp(15px, 1.3vw, 17px);
+  line-height: 1.65;
 }
 
-.support-coming__description a {
-  color: var(--teal-dark);
-  font-weight: 700;
-  text-decoration: underline;
-  text-decoration-color: rgba(8, 141, 146, .35);
-  text-underline-offset: 3px;
+body[data-theme="dark"] .support-form-header h1 span {
+  color: #62e0d8;
 }
 
-.support-coming__description a:hover {
-  text-decoration-color: currentColor;
+/* Formulario */
+#zohoSupportWebToCase textarea,
+#zohoSupportWebToCase input[type='text'],
+#zohoSupportWebToCase input[type='date'],
+#zohoSupportWebToCase select,
+.wb_common {
+  width: 280px;
 }
 
-.support-coming__button {
-  min-height: 52px;
+#zohoSupportWebToCase td {
+  padding: 11px 5px;
 }
 
-.support-coming__visual {
-  width: 100%;
-  max-width: 600px;
-  justify-self: end;
+#zohoSupportWebToCase textarea,
+#zohoSupportWebToCase input[type='text'],
+#zohoSupportWebToCase input[type='date'],
+#zohoSupportWebToCase select {
+  border: 1px solid #ddd;
+  padding: 3px 5px;
+  border-radius: 3px;
 }
 
-.support-coming__image-frame {
-  overflow: hidden;
-  padding: clamp(12px, 2vw, 22px);
-  border: 1px solid rgba(8, 141, 146, .2);
-  border-radius: clamp(22px, 3vw, 34px);
-  background: #fff;
-  box-shadow: 0 28px 80px rgba(16, 40, 75, .14);
+#zohoSupportWebToCase select {
+  box-sizing: unset;
 }
 
-.support-coming__image-frame img {
+#zohoSupportWebToCase .wb_selectDate {
+  width: auto;
+}
+
+#zohoSupportWebToCase input.wb_cusInput {
+  width: 108px;
+}
+
+.wb_FtCon {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  margin-top: 15px;
+  padding-left: 10px;
+}
+
+.wb_logoCon {
+  display: flex;
+  margin-left: 5px;
+}
+
+.wb_logo {
+  max-width: 16px;
+  max-height: 16px;
+}
+
+#zohoSupportWebToCase .wb_multi_pick {
+  border: 1px solid #ddd;
+  padding: 3px 5px;
+  border-radius: 3px;
+  width: 280px;
+  height: 95px;
+  overflow-y: auto;
+}
+
+#zohoSupportWebToCase .wb_multi_pick_label {
   display: block;
+}
+
+#zohoSupportWebToCase .wb_multi_pick_input,
+.wb_multi_pick_input_all {
+  vertical-align: middle;
+  margin-right: 5px;
+}
+
+.zsFormClass {
+  background-color: #c7dde0;
+  width: 600px;
+}
+
+.zsFontClass {
+  color: #4a432b;
+  font-family: Verdana;
+  font-size: 13px;
+}
+
+.manfieldbdr {
+  border-left: 1px solid #ff6448!important;
+}
+
+.hleft {
+  text-align: left;
+}
+
+input[type=file]::-webkit-file-upload-button {
+  cursor: pointer;
+}
+
+.wtcsepcode {
+  margin: 0px 15px;
+  color: #aaa;
+  float: left;
+}
+
+.wtccloudattach {
+  float: left;
+  color: #00a3fe!important;
+  cursor: pointer;
+  text-decoration: none!important;
+}
+
+.wtccloudattach:hover {
+  text-decoration: none!important;
+}
+
+.wtcuploadinput {
+  cursor: pointer;
+  float: left;
+  width: 62px;
+  margin-top: -20px;
+  opacity: 0;
+  clear: both;
+}
+
+.wtcuploadfile {
+  float: left;
+  color: #00a3fe;
+}
+
+.filenamecls {
+  margin-right: 15px;
+  float: left;
+  margin-top: 5px;
+}
+
+.clboth {
+  clear: both;
+}
+
+#zsFileBrowseAttachments {
+  clear: both;
+  margin: 5px 0px 10px;
+}
+
+.zsFontClass {
+  vertical-align: top;
+}
+
+#tooltip-zc {
+  font: normal 12px Arial, Helvetica, sans-serif;
+  line-height: 18px;
+  position: absolute;
+  padding: 8px;
+  margin: 20px 0 0;
+  background: #fff;
+  border: 1px solid #528dd1;
+  -moz-border-radius: 5px;
+  -webkit-border-radius: 5px;
+  border-radius: 5px;
+  color: #eee;
+  -webkit-box-shadow: 5px 5px 20px rgba(0,0,0,0.2);
+  -moz-box-shadow: 5px 5px 20px rgba(0,0,0,0.2);
+  z-index: 10000;
+  color: #777;
+}
+
+.wtcmanfield {
+  color: #f00;
+  font-size: 16px;
+  position: relative;
+  top: 2px;
+  left: 1px;
+}
+
+#zsCloudAttachmentIframe {
   width: 100%;
-  height: auto;
-  border-radius: clamp(14px, 2vw, 24px);
+  height: 100%;
+  z-index: 99999!important;
+  position: fixed;
+  left: 0px;
+  top: 0px;
+  border-style: none;
+  display: none;
+  background-color: #fff;
 }
 
-body[data-theme="dark"] .support-coming__eyebrow,
-body[data-theme="dark"] .support-coming__description a {
-  color: #62e0d8;
+.wtchelpinfo {
+  background-position: -246px -485px;
+  width: 15px;
+  height: 15px;
+  display: inline-block;
+  position: relative;
+  top: 2px;
+  background-image: url(https://static.zohocdn.com/zohodeskstatic/app/images/zs-mpro.b6c9cf2347c62390fdcb.png);
 }
 
-body[data-theme="dark"] .support-coming__copy h1 span {
-  color: #62e0d8;
-}
-
-body[data-theme="dark"] .support-coming__eyebrow {
-  border-color: rgba(98, 226, 219, .24);
-  background: rgba(8, 184, 183, .12);
-}
-
-body[data-theme="dark"] .support-coming__image-frame {
-  border-color: rgba(98, 226, 219, .3);
-  box-shadow: 0 28px 80px rgba(0, 0, 0, .35);
-}
-
-@media (max-width: 900px) {
-  .support-coming {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 42px;
-    min-height: 0;
-    padding-block: 74px;
-  }
-
-  .support-coming__copy {
-    max-width: 720px;
-  }
-
-  .support-coming__visual {
-    justify-self: center;
-    max-width: 560px;
-  }
-}
-
-@media (max-width: 560px) {
-  .support-coming {
-    gap: 34px;
-    padding: 58px 22px 68px;
-  }
-
-  .support-coming__copy h1 {
-    font-size: clamp(35px, 10vw, 46px);
-  }
-
-  .support-coming__description {
-    font-size: 15px;
-  }
-
-  .support-coming__image-frame {
-    padding: 9px;
-    border-radius: 22px;
-  }
+.zsMaxSizeMessage {
+  font-size: 13px;
 }
